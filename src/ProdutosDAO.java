@@ -41,6 +41,23 @@ public class ProdutosDAO {
         return consultarProdutos("SELECT id, nome, valor, status FROM produtos ORDER BY id");
     }
 
+    public boolean venderProduto(int id) {
+        String sql = "UPDATE produtos SET status = 'Vendido' WHERE id = ? AND status <> 'Vendido'";
+        try (Connection conexao = new conectaDAO().connectDB()) {
+            if (conexao == null) return false;
+            try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+                stmt.setInt(1, id);
+                return stmt.executeUpdate() == 1;
+            }
+        } catch (java.sql.SQLException e) {
+            return false;
+        }
+    }
+
+    public ArrayList<ProdutosDTO> listarProdutosVendidos() {
+        return consultarProdutos("SELECT id, nome, valor, status FROM produtos WHERE status = 'Vendido' ORDER BY id");
+    }
+
     private ArrayList<ProdutosDTO> consultarProdutos(String sql) {
         ArrayList<ProdutosDTO> produtos = new ArrayList<>();
         try (Connection conexao = new conectaDAO().connectDB()) {
